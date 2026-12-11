@@ -1,9 +1,8 @@
 import json
 import os
 
-CAMINHO_CONFIGURACAO = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "live_web_settings.json"
-)
+PASTA_BLOCO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CAMINHO_CONFIGURACAO = os.path.join(PASTA_BLOCO, "live_web_settings.json")
 
 PORTA_PADRAO = 5500
 ATUALIZAR_AO_SALVAR_PADRAO = True

@@ -6,12 +6,12 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from notohiis_core import ActivityLog
 from tkinter import messagebox
 
-from live_web_browser import abrir_no_navegador
-from live_web_config import LiveWebConfig
-from live_web_server import LiveWebServer
-from live_web_settings_window import LiveWebSettingsWindow
-from live_web_status_bar_button import LiveWebStatusButton
-from live_web_watcher import LiveWebFileWatcher
+from live_web.configuracao import LiveWebConfig
+from live_web.interface.barra_status import LiveWebStatusButton
+from live_web.interface.janela_configuracoes import LiveWebSettingsWindow
+from live_web.navegador import abrir_no_navegador
+from live_web.servidor.aplicacao import LiveWebServer
+from live_web.vigia.arquivos import LiveWebFileWatcher
 
 ATALHO_CONFIGURACOES = ("<Control-period>",)
 

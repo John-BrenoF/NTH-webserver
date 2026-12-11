@@ -1,6 +1,7 @@
 import customtkinter as ctk
+from notohiis_core import THEME_CHANGED
 
-from live_web_config import INTERVALO_VARREDURA_PADRAO, INTERVALOS_VARREDURA
+from live_web.configuracao import INTERVALO_VARREDURA_PADRAO, INTERVALOS_VARREDURA
 
 LARGURA_ROTULO = 170
 COR_ERRO = "#e06c75"
@@ -18,6 +19,9 @@ class LiveWebSettingsWindow:
         self.interruptor_navegador = None
         self.menu_intervalo = None
         self.aviso = None
+        self.botao_salvar = None
+        self.rotulos = []
+        self.ctx.events.on(THEME_CHANGED, self.aplicar_tema)
 
     def abrir(self):
         mae = getattr(self.ctx, "window", None)
@@ -32,6 +36,7 @@ class LiveWebSettingsWindow:
         janela.title("live-web")
         janela.transient(mae)
         self.janela = janela
+        self.rotulos = []
 
         conteudo = ctk.CTkFrame(janela, fg_color="transparent")
         conteudo.pack(fill="both", expand=True, padx=18, pady=16)
@@ -59,17 +64,57 @@ class LiveWebSettingsWindow:
         self._linha(conteudo, "Varredura (ms)", self.menu_intervalo)
         self.menu_intervalo.set(self._intervalo_visivel())
 
-        self.aviso = ctk.CTkLabel(conteudo, text="", text_color=COR_ERRO)
+        self.aviso = ctk.CTkLabel(conteudo, text="")
         self.aviso.pack(fill="x", pady=(8, 0))
 
-        ctk.CTkButton(
+        self.botao_salvar = ctk.CTkButton(
             conteudo, text="Salvar", width=100, command=self._salvar
-        ).pack(anchor="e", pady=(14, 0))
+        )
+        self.botao_salvar.pack(anchor="e", pady=(14, 0))
+
+        self.aplicar_tema()
 
         janela.update_idletasks()
         janela.geometry(
             f"+{mae.winfo_rootx() + DESLOCAMENTO_DA_JANELA}"
             f"+{mae.winfo_rooty() + DESLOCAMENTO_DA_JANELA}"
+        )
+
+    def aplicar_tema(self, *_argumentos):
+        if self.janela is None or not self.janela.winfo_exists():
+            return
+        cores = self._cores()
+        self.janela.configure(fg_color=cores["fundo"])
+        for rotulo in self.rotulos:
+            rotulo.configure(text_color=cores["rotulo"])
+        self.campo_porta.configure(
+            fg_color=cores["campo"],
+            text_color=cores["texto"],
+            border_width=1,
+            border_color=cores["borda"],
+        )
+        for interruptor in (self.interruptor_salvar, self.interruptor_navegador):
+            interruptor.configure(
+                fg_color=cores["campo"],
+                progress_color=cores["destaque"],
+                button_color=cores["destaque"],
+                button_hover_color=cores["destaque_hover"],
+                text_color=cores["texto"],
+            )
+        self.menu_intervalo.configure(
+            fg_color=cores["campo"],
+            text_color=cores["texto"],
+            button_color=cores["borda"],
+            button_hover_color=cores["rotulo"],
+            dropdown_fg_color=cores["campo"],
+            dropdown_text_color=cores["texto"],
+            dropdown_hover_color=cores["borda"],
+        )
+        self.aviso.configure(text_color=COR_ERRO)
+        self.botao_salvar.configure(
+            fg_color=cores["destaque"],
+            hover_color=cores["destaque_hover"],
+            text_color=cores["fundo"],
         )
 
     def _salvar(self):
@@ -93,13 +138,29 @@ class LiveWebSettingsWindow:
             return intervalo
         return str(INTERVALO_VARREDURA_PADRAO)
 
-    @staticmethod
-    def _linha(pai, rotulo, widget):
+    def _cores(self):
+        tema = getattr(self.ctx, "theme", {})
+        if not isinstance(tema, dict):
+            tema = {}
+        editor = tema.get("editor", {})
+        sidebar = tema.get("sidebar", {})
+        syntax = tema.get("syntax", {})
+        return {
+            "fundo": editor.get("bg", "#181a1f"),
+            "texto": editor.get("fg", "#abb2bf"),
+            "rotulo": sidebar.get("label", "#5c6370"),
+            "campo": sidebar.get("bg", "#181a1f"),
+            "borda": sidebar.get("hover", "#2d2d2d"),
+            "destaque": syntax.get("builtin", "#efcf93"),
+            "destaque_hover": syntax.get("keyword", "#d55fde"),
+        }
+
+    def _linha(self, pai, rotulo, widget):
         linha = ctk.CTkFrame(pai, fg_color="transparent")
         linha.pack(fill="x", pady=5)
-        ctk.CTkLabel(
-            linha, text=rotulo, anchor="w", width=LARGURA_ROTULO
-        ).pack(side="left")
+        rotulo_label = ctk.CTkLabel(linha, text=rotulo, anchor="w", width=LARGURA_ROTULO)
+        rotulo_label.pack(side="left")
+        self.rotulos.append(rotulo_label)
         widget.pack(side="right")
 
     @staticmethod
