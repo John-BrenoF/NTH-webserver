@@ -1,3 +1,10 @@
+if __name__ == "__main__":
+    from pathlib import Path
+    import runpy
+
+    runpy.run_path(str(Path(__file__).resolve().parent / "aviso.py"), run_name="__main__")
+    raise SystemExit(1)
+
 import os
 import sys
 

@@ -1,3 +1,10 @@
+if __name__ == "__main__":
+    from pathlib import Path
+    import runpy
+
+    runpy.run_path(str(Path(__file__).resolve().parents[2] / "aviso.py"), run_name="__main__")
+    raise SystemExit(1)
+
 import customtkinter as ctk
 from notohiis_core import THEME_CHANGED
 
@@ -22,7 +29,7 @@ class LiveWebStatusButton:
         self.cor_inativa = tema.get("fg", COR_INATIVA_PADRAO)
         self.botao = ctk.CTkButton(
             barra,
-            text="live-web",
+            text="go live",
             width=0,
             height=17,
             corner_radius=6,
